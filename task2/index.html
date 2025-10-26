@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Car Finder (India) - AI Powered</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f4f7f6;
+        color: #333;
+        line-height: 1.6;
+      }
+
+      .app-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      .app-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #eee;
+      }
+
+      .app-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 0.5rem;
+      }
+
+      .app-header p {
+        font-size: 1.1rem;
+        color: #666;
+      }
+
+      .app-footer {
+        text-align: center;
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #eee;
+        font-size: 0.9rem;
+        color: #888;
+      }
+
+      .search-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        width: 100%;
+      }
+
+      .search-input,
+      .make-select,
+      .price-select {
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        background-color: #fff;
+        transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        width: 100%;
+      }
+
+      .search-input:focus,
+      .make-select:focus,
+      .price-select:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+      }
+
+      .search-input {
+        grid-column: 1 / 4;
+      }
+
+      .make-select,
+      .price-select {
+        cursor: pointer;
+      }
+
+      .feature-filter-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem;
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        margin-bottom: 1.5rem;
+      }
+
+      .feature-filter-container label {
+        font-weight: 500;
+        color: #555;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .feature-filter-container input[type="checkbox"] {
+        width: 1.15rem;
+        height: 1.15rem;
+        cursor: pointer;
+      }
+
+
+      .gemini-feature-bar {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2.5rem;
+      }
+
+      .gemini-btn {
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: linear-gradient(135deg, #6e45e2 0%, #88d3ce 100%);
+        color: white;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .gemini-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+      }
+
+      .gemini-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      .car-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.75rem;
+      }
+
+      .card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .image-container {
+        width: 100%;
+        height: 220px;
+        padding: 0;
+        background-color: #333;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      .car-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .card-content {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+      }
+
+      .car-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #222;
+        margin-bottom: 0.25rem;
+      }
+
+      .car-year {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #888;
+        margin-bottom: 1rem;
+      }
+
+      .car-price {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #007bff;
+        margin-bottom: 1rem;
+      }
+
+      .features-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #555;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+      }
+
+      .features-list {
+        font-size: 0.9rem;
+        color: #666;
+        margin-left: 1.2rem;
+        flex-grow: 1;
+        margin-bottom: 1rem;
+      }
+
+      .features-list li {
+        margin-bottom: 0.25rem;
+      }
+
+      .card-footer {
+          padding: 0 1.5rem 1.5rem;
+          margin-top: auto;
+      }
+
+      .ad-btn {
+          width: 100%;
+          font-size: 0.9rem;
+          padding: 0.6rem;
+      }
+
+
+      .loader-container {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 4rem;
+        width: 100%;
+      }
+
+      .loader-container p {
+        margin-top: 1rem;
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #555;
+      }
+
+      .loader {
+        width: 50px;
+        height: 50px;
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #007bff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .message-container {
+        display: none;
+        text-align: center;
+        font-size: 1.2rem;
+        font-weight: 500;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+      }
+
+      .message-container.error {
+        color: #d9534f;
+        background-color: #f2dede;
+        border: 1px solid #ebccd1;
+      }
+
+      .message-container.no-results {
+        color: #777;
+        background-color: #fff;
+        border: 1px solid #eee;
+      }
+
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        padding: 1rem;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 500px;
+        padding: 1.5rem;
+        position: relative;
+        animation: modal-fade-in 0.3s ease;
+      }
+
+      @keyframes modal-fade-in {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: #f1f1f1;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #888;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+      }
+
+      .modal-close:hover {
+        background: #e0e0e0;
+        color: #333;
+      }
+
+      #modal-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        margin-right: 30px;
+      }
+
+      #modal-body {
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      #modal-body p {
+        margin-bottom: 1rem;
+      }
+
+      #modal-body textarea {
+        width: 100%;
+        padding: 0.75rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        margin-bottom: 1rem;
+      }
+
+      #modal-body #ai-prompt-submit {
+        width: 100%;
+      }
+
+      #ai-response-area {
+        margin-top: 1.5rem;
+        background: #f9f9f9;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        padding: 1rem;
+      }
+
+      .modal-loader {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem;
+      }
+      .modal-loader .loader {
+        border-top: 5px solid #6e45e2;
+      }
+
+
+      @media (min-width: 769px) {
+        .search-input {
+          grid-column: 1 / 2;
+        }
+        .make-select {
+          grid-column: 2 / 3;
+        }
+        .price-select {
+          grid-column: 3 / 4;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .app-container {
+          padding: 1.5rem;
+        }
+        .app-header h1 {
+          font-size: 2rem;
+        }
+        .car-grid {
+          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+          gap: 1rem;
+        }
+        .search-container {
+          grid-template-columns: 1fr;
+        }
+        .search-input {
+          grid-column: 1 / -1;
+        }
+        .make-select {
+           grid-column: 1 / -1;
+        }
+        .price-select {
+           grid-column: 1 / -1;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .app-container {
+          padding: 1rem;
+        }
+        .app-header {
+          margin-bottom: 2rem;
+        }
+        .car-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="app-header">
+        <h1>🚗 Car Finder (India)</h1>
+        <p>Browse, search, and filter our exclusive car inventory.</p>
+      </header>
+
+      <main>
+        <div class="search-container">
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Search by make, model, or year..."
+          />
+          <select id="make-select" class="make-select">
+            <option value="all">All Makes</option>
+          </select>
+          <select id="price-select" class="price-select">
+            <option value="all">All Prices</option>
+            <option value="0-1000000">Under ₹10 Lakh</option>
+            <option value="1000000-2000000">₹10 Lakh - ₹20 Lakh</option>
+            <option value="2000000-4000000">₹20 Lakh - ₹40 Lakh</option>
+            <option value="4000000-1000000000">Over ₹40 Lakh</option>
+          </select>
+        </div>
+
+        <div class="feature-filter-container">
+          <label for="sunroof-check">
+            <input type="checkbox" id="sunroof-check" />
+            Sunroof
+          </label>
+          <label for="adas-check">
+            <input type="checkbox" id="adas-check" />
+            ADAS Level 2
+          </label>
+          <label for="electric-check">
+            <input type="checkbox" id="electric-check" />
+            Electric
+          </label>
+        </div>
+
+        <div class="gemini-feature-bar">
+          <button id="help-me-choose-btn" class="gemini-btn">✨ Help Me Choose a Car</button>
+        </div>
+
+        <div class="loader-container" id="loader">
+          <div class="loader"></div>
+          <p>Loading Cars...</p>
+        </div>
+
+        <div class="message-container" id="message-area"></div>
+
+        <div class="car-grid" id="car-grid">
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <p>&copy; 2025 Car Finder (India). All rights reserved.</p>
+      </footer>
+
+      <div id="gemini-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+          <button id="modal-close-btn" class="modal-close">&times;</button>
+          <h3 id="modal-title">Modal Title</h3>
+          <div id="modal-body">
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+      const mockCarData = [
+        {
+          id: 1,
+          make: 'Tata',
+          model: 'Nexon EV',
+          year: 2024,
+          price: 1550000,
+          image: 'https://placehold.co/600x400/007bff/FFF?text=Tata+Nexon+EV',
+          features: ['Electric (325km Range)', '5-Star GNCAP', 'Sunroof', '10.25" Touchscreen'],
+        },
+        {
+          id: 2,
+          make: 'Mahindra',
+          model: 'XUV700',
+          year: 2024,
+          price: 1500000,
+          image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/2021_Mahindra_XUV700_AX7_Diesel_Automatic_in_Everest_White%2C_front_view.jpg/640px-2021_Mahindra_XUV700_AX7_Diesel_Automatic_in_Everest_White%2C_front_view.jpg',
+          features: ['ADAS Level 2', '7-Seater', 'Panoramic Sunroof', 'Diesel/Petrol'],
+        },
+        {
+          id: 3,
+          make: 'Maruti Suzuki',
+          model: 'Swift',
+          year: 2024,
+          price: 700000,
+          image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/2024_Suzuki_Swift_Z_Hybrid_AGS_%28Japan%29_front.jpg/640px-2024_Suzuki_Swift_Z_Hybrid_AGS_%28Japan%29_front.jpg',
+          features: ['22+ kmpl Mileage', 'Hatchback', 'CNG Option', '9" SmartPlay Pro+'],
+        },
+        {
+          id: 4,
+          make: 'Hyundai',
+          model: 'Creta',
+          year: 2024,
+          price: 1250000,
+          image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/2024_Hyundai_Creta_1.5_MPi_SX%28O%29_%28India%29_front_view.png/640px-2024_Hyundai_Creta_1.5_MPi_SX%28O%29_%28India%29_front_view.png',
+          features: ['Panoramic Sunroof', 'Ventilated Seats', 'ADAS Level 2', 'Bose Audio'],
+        },
+        {
+          id: 5,
+          make: 'Kia',
+          model: 'Seltos',
+          year: 2024,
+          price: 1250000,
+          image: 'https://placehold.co/600x400/111/EEE?text=Kia+Seltos',
+          features: ['Dual 10.25" Screens', '360 Camera', 'Panoramic Sunroof', 'Turbo-Petrol'],
+        },
+        {
+          id: 6,
+          make: 'Tata',
+          model: 'Punch.ev',
+          year: 2024,
+          price: 1200000,
+          image: 'https://placehold.co/600x400/007bff/FFF?text=Tata+Punch.ev',
+          features: ['Electric (315km Range)', '5-Star Bharat NCAP', 'Compact SUV', 'Jewel Shift Knob'],
+        },
+        {
+          id: 7,
+          make: 'Mahindra',
+          model: 'Thar',
+          year: 2024,
+          price: 1300000,
+          image: 'https://placehold.co/600x400/333/FFF?text=Mahindra+Thar',
+          features: ['True 4x4', 'Off-Roader', 'Convertible Top', 'Diesel/Petrol'],
+        },
+        {
+          id: 8,
+          make: 'Toyota',
+          model: 'Camry',
+          year: 2024,
+          price: 4800000,
+          image: 'https://placehold.co/600x400/6C757D/FFF?text=Toyota+Camry',
+          features: ['Self-Charging Hybrid', 'Luxury Sedan', 'Ventilated Seats', 'Sunroof'],
+        },
+        {
+          id: 9,
+          make: 'BMW',
+          model: 'X5',
+          year: 2023,
+          price: 11000000,
+          image: 'https://placehold.co/600x400/00529B/FFF?text=BMW+X5',
+          features: ['xDrive AWD', 'Luxury SUV', 'Panoramic Sunroof', 'Air Suspension'],
+        },
+        {
+          id: 10,
+          make: 'Porsche',
+          model: '911 Carrera',
+          year: 2024,
+          price: 20000000,
+          image: 'https://placehold.co/600x400/FFC107/333?text=Porsche+911',
+          features: ['Twin-Turbo Boxer 6', 'Iconic Design', 'Sport Chrono', 'RWD'],
+        },
+         {
+          id: 11,
+          make: 'Jeep',
+          model: 'Wrangler',
+          year: 2024,
+          price: 6800000,
+          image: 'https://placehold.co/600x400/28A745/FFF?text=Jeep+Wrangler',
+          features: ['4x4', 'Off-Road Ready', 'Removable Top/Doors', 'V6 Engine'],
+        },
+        {
+          id: 12,
+          make: 'Audi',
+          model: 'R8',
+          year: 2023,
+          price: 28000000,
+          image: 'https://placehold.co/600x400/111/EEE?text=Audi+R8',
+          features: ['V10 Engine', 'Mid-Engine', 'Quattro AWD', 'Supercar'],
+        },
+        {
+          id: 13,
+          make: 'Maruti Suzuki',
+          model: 'Brezza',
+          year: 2024,
+          price: 900000,
+          image: 'https://placehold.co/600x4CON/F05F40/FFF?text=Maruti+Brezza',
+          features: ['Compact SUV', 'Electric Sunroof', '360 View Camera', '20+ kmpl Mileage'],
+        },
+        {
+          id: 14,
+          make: 'Tata',
+          model: 'Altroz',
+          year: 2024,
+          price: 700000,
+          image: 'https://placehold.co/600x400/007bff/FFF?text=Tata+Altroz',
+          features: ['5-Star GNCAP', 'Hatchback', 'i-Turbo Engine', 'DCA Transmission'],
+        },
+        {
+          id: 15,
+          make: 'Hyundai',
+          model: 'Verna',
+          year: 2024,
+          price: 1200000,
+          image: 'https://placehold.co/600x400/6C757D/FFF?text=Hyundai+Verna',
+          features: ['ADAS Level 2', 'Sedan', 'Ventilated Seats', '1.5L Turbo GDi'],
+        },
+        {
+          id: 16,
+          make: 'Mahindra',
+          model: 'Scorpio-N',
+          year: 2024,
+          price: 1450000,
+          image: 'https://placehold.co/600x400/E81123/FFF?text=Mahindra+Scorpio-N',
+          features: ['D-Segment SUV', '4XPLOR Terrain Mode', 'Diesel/Petrol', 'Sunroof'],
+        },
+        {
+          id: 17,
+          make: 'Kia',
+          model: 'Sonet',
+          year: 2024,
+          price: 850000,
+          image: 'https://placehold.co/600x400/111/EEE?text=Kia+Sonet',
+          features: ['Compact SUV', 'ADAS Level 1', 'Bose 7-speaker Audio', 'Ventilated Seats'],
+        },
+        {
+          id: 18,
+          make: 'Toyota',
+          model: 'Fortuner',
+          year: 2024,
+          price: 3600000,
+          image: 'https://placehold.co/600x400/6C757D/FFF?text=Toyota+Fortuner',
+          features: ['Large SUV', '4x4 Capability', 'Diesel Engine', '7-Seater'],
+        },
+        {
+          id: 19,
+          make: 'Mercedes-Benz',
+          model: 'C-Class',
+          year: 2024,
+          price: 6500000,
+          image: 'https://placehold.co/600x400/222/FFF?text=Mercedes+C-Class',
+          features: ['Luxury Sedan', 'MBUX Infotainment', 'Mild Hybrid', 'Burmester 3D Audio'],
+        },
+        {
+          id: 20,
+          make: 'Skoda',
+          model: 'Slavia',
+          year: 2024,
+          price: 1250000,
+          image: 'https://placehold.co/600x400/008000/FFF?text=Skoda+Slavia',
+          features: ['Premium Sedan', '1.5L TSI Engine', '5-Star GNCAP', 'Electric Sunroof'],
+        },
+        {
+          id: 21,
+          make: 'MG',
+          model: 'Hector',
+          year: 2024,
+          price: 1550000,
+          image: 'https://placehold.co/600x400/D00000/FFF?text=MG+Hector',
+          features: ['14" Touchscreen', 'ADAS Level 2', 'Panoramic Sunroof', 'Connected Car Tech'],
+        },
+        {
+          id: 22,
+          make: 'Volkswagen',
+          model: 'Virtus',
+          year: 2024,
+          price: 1250000,
+          image: 'https://placehold.co/600x400/003366/FFF?text=VW+Virtus',
+          features: ['Premium Sedan', '1.5L TSI EVO Engine', '5-Star GNCAP', 'Digital Cockpit'],
+        },
+        {
+          id: 23,
+          make: 'Honda',
+          model: 'Elevate',
+          year: 2024,
+          price: 1250000,
+          image: 'https://placehold.co/600x400/E4002B/FFF?text=Honda+Elevate',
+          features: ['Mid-size SUV', '1.5L i-VTEC Engine', 'ADAS - Honda Sensing', 'Spacious Boot'],
+        },
+        {
+          id: 24,
+          make: 'Renault',
+          model: 'Kiger',
+          year: 2024,
+          price: 700000,
+          image: 'https://placehold.co/600x400/FFCC00/333?text=Renault+Kiger',
+          features: ['Compact SUV', 'Turbo-Petrol Engine', 'Wireless SmartPlay', '4-Star GNCAP'],
+        },
+        {
+          id: 25,
+          make: 'Volkswagen',
+          model: 'Taigun',
+          year: 2024,
+          price: 1250000,
+          image: 'https://placehold.co/600x400/003366/FFF?text=VW+Taigun',
+          features: ['Mid-size SUV', '1.0L TSI Engine', '5-Star GNCAP', 'Ventilated Seats'],
+        },
+        {
+          id: 26,
+          make: 'Honda',
+          model: 'City',
+          year: 2024,
+          price: 1250000,
+          image: 'https://placehold.co/600x400/E4002B/FFF?text=Honda+City',
+          features: ['Sedan', '1.5L i-VTEC Engine', 'Honda Sensing', 'Hybrid (e:HEV) Option'],
+        },
+        {
+          id: 27,
+          make: 'Volkswagen',
+          model: 'Polo',
+          year: 2021,
+          price: 900000,
+          image: 'https://placehold.co/600x400/003366/FFF?text=VW+Polo',
+          features: ['Enthusiast Hatchback', '1.0L TSI Engine', 'Solid Build', 'Timeless Design'],
+        },
+        {
+          id: 28,
+          make: 'Tata',
+          model: 'Harrier',
+          year: 2024,
+          price: 1650000,
+          image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/2023_Tata_Harrier_Facelift_front.jpg/640px-2023_Tata_Harrier_Facelift_front.jpg',
+          features: ['Mid-size SUV', 'Diesel Engine', 'ADAS Level 2', 'JBL Audio System'],
+        },
+        {
+          id: 29,
+          make: 'Hyundai',
+          model: 'i20',
+          year: 2024,
+          price: 750000,
+          image: 'https://placehold.co/600x400/6C757D/FFF?text=Hyundai+i20',
+          features: ['Premium Hatchback', 'Bose Audio', 'Electric Sunroof', 'N-Line Option'],
+        },
+        {
+          id: 30,
+          make: 'Volkswagen',
+          model: 'Tiguan',
+          year: 2024,
+          price: 3700000,
+          image: 'https://placehold.co/600x400/003366/FFF?text=VW+Tiguan',
+          features: ['Premium SUV', '2.0L TSI Engine', '4MOTION AWD', '7-Seater'],
+        },
+        {
+          id: 31,
+          make: 'Kia',
+          model: 'EV6',
+          year: 2024,
+          price: 6300000,
+          image: 'https://placehold.co/600x400/111/EEE?text=Kia+EV6',
+          features: ['Electric (708km Range)', 'Luxury Crossover', 'Dual 12.3" Screens', 'ADAS Level 2'],
+        },
+        {
+          id: 32,
+          make: 'Maruti Suzuki',
+          model: 'Jimny',
+          year: 2024,
+          price: 1350000,
+          image: 'https://placehold.co/600x400/F05F40/FFF?text=Maruti+Jimny',
+          features: ['5-Door Off-Roader', 'ALLGRIP PRO 4x4', 'Compact', 'Retro Design'],
+        },
+        {
+          id: 33,
+          make: 'MG',
+          model: 'Gloster',
+          year: 2024,
+          price: 4000000,
+          image: 'https://placehold.co/600x400/D00000/FFF?text=MG+Gloster',
+          features: ['Full-size SUV', '7-Seater', 'ADAS Level 2', 'Twin-Turbo Diesel'],
+        },
+        {
+          id: 34,
+          make: 'Toyota',
+          model: 'Hilux',
+          year: 2024,
+          price: 3200000,
+          image: 'https://placehold.co/600x400/6C757D/FFF?text=Toyota+Hilux',
+          features: ['Pickup Truck', '4x4 Capability', 'Diesel Engine', 'Extreme Off-Road'],
+        },
+        {
+          id: 35,
+          make: 'Skoda',
+          model: 'Kushaq',
+          year: 2024,
+          price: 1250000,
+          image: 'https://placehold.co/600x400/008000/FFF?text=Skoda+Kushaq',
+          features: ['Mid-size SUV', '1.5L TSI Engine', '5-Star GNCAP', 'Sunroof'],
+        },
+        {
+          id: 36,
+          make: 'Mahindra',
+          model: 'XUV 3XO',
+          year: 2024,
+          price: 800000,
+          image: 'https://placehold.co/600x400/E81123/FFF?text=Mahindra+XUV+3XO',
+          features: ['Compact SUV', 'Panoramic Sunroof', 'ADAS Level 2', 'Turbo-Petrol'],
+        }
+      ];
+
+      document.addEventListener('DOMContentLoaded', () => {
+        let allCars = [];
+        let allMakes = [];
+
+        const carGrid = document.getElementById('car-grid');
+        const searchInput = document.getElementById('search-input');
+        const makeSelect = document.getElementById('make-select');
+        const loader = document.getElementById('loader');
+        const messageArea = document.getElementById('message-area');
+
+        const priceSelect = document.getElementById('price-select');
+        const sunroofCheck = document.getElementById('sunroof-check');
+        const adasCheck = document.getElementById('adas-check');
+        const electricCheck = document.getElementById('electric-check');
+        const featureCheckboxes = [sunroofCheck, adasCheck, electricCheck];
+
+        const helpMeChooseBtn = document.getElementById('help-me-choose-btn');
+        const geminiModal = document.getElementById('gemini-modal');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+
+        const apiKey = "";
+        const apiModel = "gemini-2.5-flash-preview-09-2025";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${apiModel}:generateContent?key=${apiKey}`;
+
+        function debounce(func, delay) {
+          let timeoutId;
+          return function (...args) {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => {
+              func.apply(this, args);
+            }, delay);
+          };
+        }
+
+        function showLoader(isLoading) {
+          loader.style.display = isLoading ? 'flex' : 'none';
+        }
+
+        function showMessage(type, text) {
+          messageArea.innerHTML = '';
+          if (text) {
+            messageArea.className = `message-container ${type}`;
+            messageArea.textContent = text.charAt(0).toUpperCase() + text.slice(1);
+            messageArea.style.display = 'block';
+          } else {
+            messageArea.style.display = 'none';
+          }
+        }
+
+        function showModal() {
+          geminiModal.style.display = 'flex';
+        }
+        function hideModal() {
+          geminiModal.style.display = 'none';
+          modalBody.innerHTML = '';
+        }
+
+        function showModalLoader() {
+            modalBody.innerHTML = `
+                <div class="modal-loader">
+                    <div class="loader"></div>
+                </div>
+            `;
+        }
+
+        async function callGeminiAPI(userPrompt, systemPrompt, retries = 3, delay = 1000) {
+          const payload = {
+            contents: [{ parts: [{ text: userPrompt }] }],
+            systemInstruction: {
+              parts: [{ text: systemPrompt }]
+            },
+          };
+
+          try {
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+              if (response.status === 429 && retries > 0) {
+                  await new Promise(res => setTimeout(res, delay));
+                  return callGeminiAPI(userPrompt, systemPrompt, retries - 1, delay * 2);
+              }
+              throw new Error(`API Error: ${response.statusText}`);
+            }
+
+            const result = await response.json();
+            const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            if (!text) {
+              throw new Error("Invalid response structure from API.");
+            }
+            return text;
+
+          } catch (error) {
+              console.error('Gemini API call failed:', error);
+              if (retries > 0) {
+                  await new Promise(res => setTimeout(res, delay));
+                  return callGeminiAPI(userPrompt, systemPrompt, retries - 1, delay * 2);
+              }
+              return "Sorry, I'm having trouble connecting to the AI assistant right now. Please try again later.";
+          }
+        }
+
+
+        function fetchMockCarData() {
+          return new Promise((resolve, reject) => {
+            console.log('Simulating API call...');
+            setTimeout(() => {
+              const makes = [...new Set(mockCarData.map(car => car.make))];
+              makes.sort();
+              resolve([mockCarData, makes]);
+            }, 1000);
+          });
+        }
+
+        async function fetchInitialData() {
+          try {
+            showLoader(true);
+            showMessage(null);
+
+            const [cars, makes] = await fetchMockCarData();
+            allCars = cars;
+            allMakes = makes;
+
+            renderMakes();
+            renderCars();
+          } catch (err) {
+            console.error('Failed to fetch car data:', err);
+            showMessage('error', 'failed to fetch cars. please try again later.');
+          } finally {
+            showLoader(false);
+          }
+        }
+
+
+        function renderMakes() {
+          allMakes.forEach((make) => {
+            const option = document.createElement('option');
+            option.value = make;
+            option.textContent = make;
+            makeSelect.appendChild(option);
+          });
+        }
+
+        function renderCars() {
+          const searchTerm = searchInput.value.toLowerCase();
+          const selectedMake = makeSelect.value;
+
+          const priceValue = priceSelect.value;
+          let minPrice = 0;
+          let maxPrice = Infinity;
+          if (priceValue !== 'all') {
+            const parts = priceValue.split('-');
+            minPrice = parseInt(parts[0], 10);
+            maxPrice = parseInt(parts[1], 10);
+          }
+
+          const selectedFeatures = [];
+          if (sunroofCheck.checked) selectedFeatures.push('Sunroof');
+          if (adasCheck.checked) selectedFeatures.push('ADAS Level 2');
+          if (electricCheck.checked) selectedFeatures.push('Electric');
+
+
+          showMessage(null);
+          carGrid.innerHTML = '';
+
+
+          let searchFilteredCars = allCars;
+          if (searchTerm.length > 0) {
+              searchFilteredCars = allCars.filter((car) =>
+                car.make.toLowerCase().includes(searchTerm) ||
+                car.model.toLowerCase().includes(searchTerm) ||
+                car.year.toString().includes(searchTerm)
+              );
+          }
+
+          const makeFilteredCars =
+            selectedMake === 'all'
+              ? searchFilteredCars
+              : searchFilteredCars.filter((car) => car.make === selectedMake);
+
+          const priceFilteredCars = makeFilteredCars.filter(car =>
+            car.price >= minPrice && car.price <= maxPrice
+          );
+
+          const finalFilteredCars = priceFilteredCars.filter(car => {
+            return selectedFeatures.every(feature =>
+                car.features.some(carFeature => carFeature.includes(feature))
+            );
+          });
+
+
+          if (finalFilteredCars.length === 0) {
+            showMessage('no-results', 'no cars found. try adjusting your search or filters.');
+            return;
+          }
+
+          finalFilteredCars.forEach((car) => {
+            const card = createCarCard(car);
+            carGrid.appendChild(card);
+          });
+        }
+
+        function createCarCard(car) {
+          const card = document.createElement('div');
+          card.className = 'card';
+
+          const featuresHtml = car.features
+            .map(f => `<li>${f}</li>`)
+            .join('');
+
+          card.innerHTML = `
+            <div class="image-container">
+              <img src="${car.image}" alt="${car.make} ${car.model}" class="car-image"
+                   onerror="this.onerror=null; this.src='https://placehold.co/600x400/6C757D/FFF?text=Image+Not+Found';" />
+            </div>
+            <div class="card-content">
+              <h3 class="car-title">${car.make} ${car.model}</h3>
+              <p class="car-year">${car.year}</p>
+              <span class="car-price">₹${car.price.toLocaleString('en-IN')}</span>
+
+              <h4 class="features-title">Features</h4>
+              <ul class="features-list">
+                ${featuresHtml}
+              </ul>
+            </div>
+            <div class="card-footer">
+              <button class="gemini-btn ad-btn" data-car-id="${car.id}">✨ Generate Ad</button>
+            </div>
+          `;
+          return card;
+        }
+
+
+        function showAiAssistant() {
+            modalTitle.textContent = '✨ AI Car Assistant';
+            modalBody.innerHTML = `
+              <p>Describe what you're looking for in a car (e.g., "a safe family car for the city" or "a sporty car for long drives").</p>
+              <textarea id="ai-prompt-input" rows="3" placeholder="I need a car that is..."></textarea>
+              <button id="ai-prompt-submit" class="gemini-btn">Get Suggestion</button>
+              <div id="ai-response-area" style="display: none;"></div>
+            `;
+            showModal();
+
+            document.getElementById('ai-prompt-submit').addEventListener('click', handleAiSuggestion);
+        }
+
+        async function handleAiSuggestion() {
+            const submitBtn = document.getElementById('ai-prompt-submit');
+            const responseArea = document.getElementById('ai-response-area');
+            const userInput = document.getElementById('ai-prompt-input').value;
+
+            if (!userInput) return;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Thinking...';
+            responseArea.style.display = 'block';
+            responseArea.innerHTML = '<div class="modal-loader"><div class="loader"></div></div>';
+
+            const carNames = allCars.map(c => `${c.year} ${c.make} ${c.model}`).join(', ');
+
+            const systemPrompt = `You are a helpful car expert in India. A user needs help finding a car.
+Based on their request, recommend one or two cars from the *only* list of available cars provided.
+Briefly explain why each car is a good match in one or two sentences.
+Format the response clearly. Do not recommend any car not in the list.`;
+
+            const userPrompt = `User Request: "${userInput}"
+Available Cars List: [${carNames}]`;
+
+            const suggestion = await callGeminiAPI(userPrompt, systemPrompt);
+
+            responseArea.innerHTML = `<p>${suggestion.replace(/\n/g, '<br>')}</p>`;
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Get Suggestion';
+        }
+
+        async function handleGenerateAd(carId) {
+            const car = allCars.find(c => c.id === carId);
+            if (!car) return;
+
+            modalTitle.textContent = `✨ Ad for ${car.make} ${car.model}`;
+            showModalLoader();
+            showModal();
+
+            const systemPrompt = `You are a witty car salesperson. Write a short, punchy, and exciting 2-sentence advertisement for the following car.
+Make it sound appealing for the Indian market. Do not use hashtags.`;
+
+            const userPrompt = `Car: ${car.year} ${car.make} ${car.model}
+Price: ₹${car.price.toLocaleString('en-IN')}
+Key Features: ${car.features.join(', ')}`;
+
+            const adText = await callGeminiAPI(userPrompt, systemPrompt);
+
+            modalBody.innerHTML = `<p style="font-size: 1.1rem; line-height: 1.7;">${adText.replace(/\n/g, '<br>')}</p>`;
+        }
+
+
+        const debouncedRender = debounce(() => {
+          renderCars();
+        }, 500);
+        searchInput.addEventListener('input', debouncedRender);
+
+        makeSelect.addEventListener('change', () => {
+          renderCars();
+        });
+
+        priceSelect.addEventListener('change', () => {
+          renderCars();
+        });
+
+        featureCheckboxes.forEach(checkbox => {
+          checkbox.addEventListener('change', () => {
+            renderCars();
+          });
+        });
+
+        helpMeChooseBtn.addEventListener('click', showAiAssistant);
+
+        carGrid.addEventListener('click', (event) => {
+            const adButton = event.target.closest('.ad-btn');
+            if (adButton) {
+                const carId = parseInt(adButton.dataset.carId);
+                handleGenerateAd(carId);
+            }
+        });
+
+        modalCloseBtn.addEventListener('click', hideModal);
+        geminiModal.addEventListener('click', (event) => {
+            if (event.target === geminiModal) {
+                hideModal();
+            }
+        });
+
+        fetchInitialData();
+      });
+    </script>
+  </body>
+</html>
+
